@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Habitaciones disponibles{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Habitaciones disponibles en {{ hotel.nombre }}</h2>
+    <p><strong>Ciudad:</strong> {{ hotel.ciudad }} | <strong>Dirección:</strong> {{ hotel.direccion }}</p>
+
+    {% if habitaciones %}
+        <ul>
+            {% for hab in habitaciones %}
+                <li class="hotel-card">
+                    <h3>Habitación {{ hab.numero }} - {{ hab.tipo }}</h3>
+                    <p><strong>Capacidad:</strong> {{ hab.capacidad }} personas</p>
+                    <p><strong>Precio por noche:</strong> ${{ hab.precio_por_noche }}</p>
+
+                    {% if hab.disponible %}
+                        <span class="badge bg-success">Disponible</span>
+                        <br><br>
+                        <a class="btn" href="{% url 'registrar_reserva' hab.id %}">
+                            🛏️ Reservar esta habitación
+                        </a>
+                    {% else %}
+                        <span class="badge bg-danger">No disponible</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-info">
+            No hay habitaciones disponibles en este momento.
+        </div>
+    {% endif %}
+
+    <p>
+        <a class="btn" href="{% url 'lista_hoteles_clientes' %}">⬅ Volver a Hoteles</a>
+    </p>
+</div>
+{% endblock %}

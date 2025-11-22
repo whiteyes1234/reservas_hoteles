@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Sistema de Reservas de Hoteles{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar">
+        <span><strong>Reservas Hoteles</strong></span>
+        {% if request.user.is_authenticated %}
+            | <span>👋 {{ request.user.username }}</span>
+            | <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+            | <a href="{% url 'lista_hoteles' %}">🏨 Hoteles</a>
+            | <a href="{% url 'mis_reservas' %}">🧾 Mis Reservas</a>
+            | <a href="{% url 'logout' %}">🚪 Cerrar sesión</a>
+        {% else %}
+            | <a href="{% url 'login' %}">Iniciar sesión</a>
+            | <a href="{% url 'registro' %}">Registrarse</a>
+        {% endif %}
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}
+        <!-- Aquí va el contenido de cada página -->
+        {% endblock %}
+    </main>
+
+    <!-- Pie de página -->
+    <footer style="text-align:center; margin-top:30px; color:#777;">
+        <p>© 2025 Sistema de Reservas de Hoteles — Desarrollado con Django 🐍</p>
+    </footer>
+</body>
+</html>

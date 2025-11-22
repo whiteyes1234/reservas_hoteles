@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Detalles de la Reserva</h4>
+    </div>
+
+    <div class="card-body">
+      <h5 class="card-title mb-3">
+        <i class="bi bi-building"></i> {{ reserva.habitacion.hotel.nombre }}
+      </h5>
+
+      <p>
+        <strong>Dirección:</strong> {{ reserva.habitacion.hotel.direccion }}<br>
+        <strong>Ciudad:</strong> {{ reserva.habitacion.hotel.ciudad }}<br>
+        <strong>Estrellas:</strong> ⭐ {{ reserva.habitacion.hotel.estrellas }}
+      </p>
+
+      <hr>
+
+      <h6><i class="bi bi-door-closed"></i> Habitación</h6>
+      <p>
+        <strong>Número:</strong> {{ reserva.habitacion.numero }}<br>
+        <strong>Tipo:</strong> {{ reserva.habitacion.tipo }}<br>
+        <strong>Capacidad:</strong> {{ reserva.habitacion.capacidad }} persona(s)
+      </p>
+
+      <hr>
+
+      <h6><i class="bi bi-calendar-event"></i> Fechas de Estancia</h6>
+      <p>
+        <strong>Desde:</strong> {{ reserva.fecha_inicio }}<br>
+        <strong>Hasta:</strong> {{ reserva.fecha_fin }}<br>
+        <strong>Noches:</strong> {{ reserva.duracion_estadia }}
+      </p>
+
+      <hr>
+
+      <h6><i class="bi bi-cash-stack"></i> Costo Total</h6>
+      <p class="fs-5 fw-bold text-success">
+        S/. {{ reserva.total_a_pagar|floatformat:2 }}
+      </p>
+
+      <hr>
+
+      <h6><i class="bi bi-info-circle"></i> Estado</h6>
+      <p>
+        {% if reserva.estado == "pendiente" %}
+          <span class="badge bg-warning text-dark">Pendiente</span>
+        {% elif reserva.estado == "confirmada" %}
+          <span class="badge bg-success">Confirmada</span>
+        {% elif reserva.estado == "cancelada" %}
+          <span class="badge bg-danger">Cancelada</span>
+        {% elif reserva.estado == "finalizada" %}
+          <span class="badge bg-secondary">Finalizada</span>
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="card-footer text-end">
+      <a href="{% url 'mis_reservas' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Mis reservas
+      </a>
+
+      {% if reserva.estado in "pendiente confirmada" %}
+        <a href="{% url 'cancelar_reserva' reserva.id %}" class="btn btn-danger">
+          <i class="bi bi-x-circle"></i> Cancelar reserva
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

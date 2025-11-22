@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Habitaciones de {{ hotel.nombre }}{% endblock %}
+
+{% block content %}
+<h2>Habitaciones del hotel {{ hotel.nombre }}</h2>
+
+<a class="btn" href="{% url 'crear_habitacion' hotel.id %}">➕ Nueva habitación</a>
+
+<ul class="mt-3">
+    {% for hab in habitaciones %}
+        <li>
+            <strong>Nº {{ hab.numero }}</strong> - {{ hab.tipo }} ({{ hab.capacidad }} pers.)
+            - ${{ hab.precio_por_noche }}
+            {% if hab.disponible %}
+                <span style="color:green;">(Disponible)</span>
+            {% else %}
+                <span style="color:red;">(Ocupada)</span>
+            {% endif %}
+            |
+            <a href="{% url 'editar_habitacion' hab.id %}">Editar</a> |
+            <a href="{% url 'eliminar_habitacion' hab.id %}">Eliminar</a>
+        </li>
+    {% empty %}
+        <li>No hay habitaciones registradas.</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'lista_hoteles' %}" class="btn mt-3">⬅ Volver a Hoteles</a>
+{% endblock %}

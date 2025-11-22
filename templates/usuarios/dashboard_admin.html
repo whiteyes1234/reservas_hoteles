@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Panel de Administración{% endblock %}
+{% block content %}
+<h2>Panel de Administración</h2>
+
+<p>👑 Bienvenido, <strong>{{ request.user.username }}</strong></p>
+
+<ul>
+    <li><a class="btn" href="{% url 'lista_hoteles' %}">🏨 Gestionar Hoteles</a></li>
+</ul>
+{% endblock %}

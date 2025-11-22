@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Mis Reservas</h2>
+  
+  {% if reservas %}
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Hotel</th>
+        <th>Habitación</th>
+        <th>Fechas</th>
+        <th>Estado</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for reserva in reservas %}
+      <tr>
+        <td>{{ reserva.habitacion.hotel.nombre }}</td>
+        <td>{{ reserva.habitacion.numero }} - {{ reserva.habitacion.tipo }}</td>
+        <td>{{ reserva.fecha_inicio }} → {{ reserva.fecha_fin }}</td>
+        <td>
+          {% if reserva.estado == "pendiente" %}
+            <span class="badge bg-warning text-dark">Pendiente</span>
+          {% elif reserva.estado == "confirmada" %}
+            <span class="badge bg-success">Confirmada</span>
+          {% elif reserva.estado == "cancelada" %}
+            <span class="badge bg-danger">Cancelada</span>
+          {% endif %}
+        </td>
+        <td>
+            <a href="{% url 'detalle_reserva' reserva.id %}" class="btn btn-sm btn-outline-primary">Ver</a>
+
+            {% if reserva.estado == "pendiente" or reserva.estado == "confirmada" %}
+                <a href="{% url 'cancelar_reserva' reserva.id %}" 
+                class="btn btn-sm btn-outline-danger"
+                onclick="return confirm('¿Estás seguro de que deseas cancelar esta reserva?');">
+                Cancelar
+                </a>
+            {% endif %}
+        </td>
+
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="alert alert-info mt-3">
+    No tienes reservas registradas aún.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

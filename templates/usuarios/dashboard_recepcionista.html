@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Panel del Recepcionista{% endblock %}
+{% block content %}
+<h2>Panel del Recepcionista</h2>
+
+<p>🤝 Hola, <strong>{{ request.user.username }}</strong></p>
+
+<ul>
+    <li>
+        <a class="btn" href="{% url 'lista_hoteles' %}">
+            🏨 Ver Hoteles y Habitaciones
+        </a>
+    </li>
+</ul>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Panel del Cliente{% endblock %}
+{% block content %}
+<h2>Panel del Cliente</h2>
+
+<p>👤 Bienvenido, <strong>{{ request.user.username }}</strong></p>
+
+<ul>
+    <li>
+        <a class="btn" href="{% url 'editar_perfil' %}">
+            ⚙️ Editar Perfil
+        </a>
+    </li>
+    <li>
+        <a class="btn" href="{% url 'lista_hoteles_clientes' %}">
+            🏨 Buscar y Reservar Hoteles
+        </a>
+    </li>
+    <li>
+        <a class="btn" href="{% url 'mis_reservas' %}">
+            📘 Ver mis Reservas
+        </a>
+    </li>
+</ul>
+{% endblock %}

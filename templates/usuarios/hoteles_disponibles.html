@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Hoteles Disponibles{% endblock %}
+{% block content %}
+<h1>Hoteles Disponibles</h1>
+
+{% if hoteles %}
+    {% for hotel in hoteles %}
+        <div class="hotel-card">
+            <h3>{{ hotel.nombre }}</h3>
+            <p><strong>Ciudad:</strong> {{ hotel.ciudad }}</p>
+            <p><strong>Dirección:</strong> {{ hotel.direccion }}</p>
+            <p><strong>Estrellas:</strong>
+                <span class="estrellas">
+                    {% for i in "12345"|slice:":hotel.estrellas" %}★{% endfor %}
+                </span>
+            </p>
+            <p>{{ hotel.descripcion }}</p>
+            <a class="btn" href="{% url 'lista_habitaciones_cliente' hotel.id %}">
+                🔍 Ver habitaciones
+            </a>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No hay hoteles disponibles en este momento.</p>
+{% endif %}
+
+<p><a class="btn" href="{% url 'dashboard' %}">⬅ Volver al Dashboard</a></p>
+{% endblock %}

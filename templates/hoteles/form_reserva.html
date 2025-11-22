@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Reservar Habitación{% endblock %}
+
+{% block content %}
+<h2>Reservar habitación {{ habitacion.numero }} - {{ habitacion.hotel.nombre }}</h2>
+
+<form method="post" class="mt-3 card p-3 shadow-sm">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Confirmar reserva</button>
+    <a href="{% url 'lista_hoteles' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

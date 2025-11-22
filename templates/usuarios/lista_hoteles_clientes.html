@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Hoteles Disponibles{% endblock %}
+
+{% block content %}
+    <h1>Hoteles disponibles</h1>
+
+    <ul>
+        {% for h in hoteles %}
+            <li>
+                <strong>{{ h.nombre }}</strong> — {{ h.ciudad }} ({{ h.estrellas }} ⭐)
+                <a class="btn" href="{% url 'lista_habitaciones_cliente' hotel.id %}">
+                    🔍 Ver habitaciones
+                </a>
+            </li>
+        {% empty %}
+            <li>No hay hoteles disponibles.</li>
+        {% endfor %}
+    </ul>
+
+    <p>
+        <a class="btn" href="{% url 'dashboard' %}">⬅ Volver al dashboard</a>
+    </p>
+{% endblock %}

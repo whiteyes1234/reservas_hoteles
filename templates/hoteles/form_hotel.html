@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Formulario de Hotel{% endblock %}
+
+{% block content %}
+<h2>Registrar / Editar Hotel</h2>
+
+<form method="post" class="mt-3">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Guardar</button>
+    <a href="{% url 'lista_hoteles' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
