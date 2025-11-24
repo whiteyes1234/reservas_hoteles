@@ -22,4 +22,7 @@ urlpatterns = [
     path('reserva/<int:reserva_id>/', views.detalle_reserva, name='detalle_reserva'),
     path('mis-reservas/', views.mis_reservas, name='mis_reservas'),
     path('reserva/<int:reserva_id>/cancelar/', views.cancelar_reserva, name='cancelar_reserva'),
+
+    # 🔧 🚨 Ruta faltante, recién agregada
+    path('reserva/<int:reserva_id>/editar/', views.editar_reserva, name='editar_reserva'),
 ]

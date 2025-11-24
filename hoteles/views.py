@@ -122,30 +122,44 @@ def registrar_reserva(request, habitacion_id):
 
 
 @login_required
-def detalle_reserva(request, reserva_id):
-    reserva = get_object_or_404(Reserva, id=reserva_id)
-    return render(request, 'hoteles/detalle_reserva.html', {'reserva': reserva})
-
-
-@login_required
 def mis_reservas(request):
-    reservas = Reserva.objects.filter(cliente=request.user).select_related('habitacion__hotel')
+    reservas = Reserva.objects.filter(cliente=request.user).order_by('-fecha_reserva')
     return render(request, 'hoteles/mis_reservas.html', {'reservas': reservas})
 
 
 @login_required
+def detalle_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id, cliente=request.user)
+    return render(request, 'hoteles/detalle_reserva.html', {'reserva': reserva})
+
+
+@login_required
 def cancelar_reserva(request, reserva_id):
-    """Permite al cliente cancelar una reserva pendiente o confirmada"""
     reserva = get_object_or_404(Reserva, id=reserva_id, cliente=request.user)
 
-    if reserva.estado not in ['pendiente', 'confirmada']:
-        messages.warning(request, "No puedes cancelar una reserva que ya está finalizada o cancelada.")
-        return redirect('detalle_reserva', reserva.id)
-
     reserva.estado = 'cancelada'
+    reserva.habitacion.disponible = True
+    reserva.habitacion.save()
     reserva.save()
-    messages.success(request, "Tu reserva fue cancelada exitosamente.")
+
+    messages.success(request, "Reserva cancelada correctamente.")
     return redirect('mis_reservas')
+
+
+@login_required
+def editar_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id, cliente=request.user)
+
+    if request.method == "POST":
+        form = ReservaForm(request.POST, instance=reserva)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Reserva modificada correctamente.")
+            return redirect('detalle_reserva', reserva_id=reserva.id)
+    else:
+        form = ReservaForm(instance=reserva)
+
+    return render(request, 'hoteles/editar_reserva.html', {'form': form, 'reserva': reserva})
 
 # --- Listado de Habitaciones (Cliente) ---
 @login_required
