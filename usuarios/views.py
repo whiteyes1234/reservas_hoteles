@@ -5,6 +5,9 @@ from django.contrib.auth.decorators import login_required
 from .forms import RegistroUsuarioForm, LoginUsuarioForm, EditarPerfilForm
 from .models import Usuario
 from hoteles.models import Hotel  # 👈 para mostrar hoteles disponibles
+from django.core.mail import send_mail
+from django.http import HttpResponse
+from django.conf import settings
 
 
 def registro_usuario(request):
@@ -68,3 +71,13 @@ def lista_hoteles_clientes(request):
     """Muestra los hoteles disponibles al cliente."""
     hoteles = Hotel.objects.all()
     return render(request, 'usuarios/hoteles_disponibles.html', {'hoteles': hoteles})
+
+def prueba_correo(request):
+    send_mail(
+        subject='Correo de prueba - Sistema de Reservas',
+        message='Este es un correo de prueba enviado desde Django ✔',
+        from_email=settings.EMAIL_HOST_USER,
+        recipient_list=['TU_CORREO@GMAIL.COM'],
+        fail_silently=False,
+    )
+    return HttpResponse("Correo enviado exitosamente 🎉")

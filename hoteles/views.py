@@ -4,6 +4,10 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from .models import Hotel, Habitacion, Reserva
 from .forms import HotelForm, HabitacionForm, ReservaForm
+from datetime import date
+from django.core.mail import send_mail
+from django.conf import settings
+import yagmail
 
 # --- Hoteles ---
 @login_required
@@ -175,3 +179,130 @@ def lista_habitaciones_cliente(request, hotel_id):
         'hotel': hotel,
         'habitaciones': habitaciones
     })
+
+@login_required
+def reservas_dia(request):
+    fecha = request.GET.get("fecha", date.today())
+    reservas = Reserva.objects.filter(
+        fecha_inicio=fecha,
+        estado__in=['confirmada','en_estadia']
+    ).order_by('fecha_inicio')
+
+    return render(request, 'hoteles/reservas_dia.html', {
+        'reservas': reservas,
+        'fecha': fecha
+    })
+
+@login_required
+def checkin_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id)
+
+    if reserva.estado != "confirmada":
+        messages.error(request, "Solo se puede hacer check-in de reservas confirmadas.")
+        return redirect('reservas_dia')
+
+    reserva.estado = "en_estadia"
+    reserva.habitacion.disponible = False
+    reserva.save()
+    reserva.habitacion.save()
+
+    messages.success(request, "Check-in realizado correctamente.")
+    return redirect('detalle_reserva', reserva_id=reserva.id)
+
+
+@login_required
+def checkout_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id)
+
+    if reserva.estado != "en_estadia":
+        messages.error(request, "Solo se puede hacer check-out de huéspedes registrados.")
+        return redirect('reservas_dia')
+
+    reserva.estado = "finalizada"
+    reserva.habitacion.disponible = True
+    reserva.save()
+    reserva.habitacion.save()
+
+    messages.success(request, "Check-out realizado correctamente.")
+    return redirect('detalle_reserva', reserva_id=reserva.id)
+
+
+@login_required
+def confirmar_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id)
+
+    # Cambiar estado
+    reserva.estado = "confirmada"
+    reserva.save()
+
+    messages.success(request, "Reserva confirmada exitosamente.")
+    return redirect('detalle_reserva', reserva_id=reserva.id)
+
+@login_required
+def reservas_futuras(request):
+    hoy = date.today()
+    reservas = Reserva.objects.filter(
+        fecha_inicio__gt=hoy,
+        estado='confirmada'
+    ).order_by('fecha_inicio')
+
+    return render(request, 'hoteles/reservas_futuras.html', {'reservas': reservas})
+
+
+
+@login_required
+def pagar_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id, cliente=request.user)
+
+    if reserva.estado != "pendiente":
+        messages.error(request, "Solo puedes pagar reservas pendientes.")
+        return redirect('detalle_reserva', reserva_id=reserva.id)
+
+    reserva.estado = "confirmada"
+    reserva.save()
+
+    # 🔔 Enviar correo de confirmación
+    enviar_correo_confirmacion(reserva)
+
+    messages.success(request, "Pago realizado exitosamente. La reserva ha sido confirmada y se envió el correo.")
+    return redirect('detalle_reserva', reserva_id=reserva.id)
+
+
+def enviar_correo_confirmacion(reserva):
+  yag = yagmail.SMTP("loscheches510@gmail.com","ocfc-ydnm-ckhl-wwkl")
+  yag.send(
+    to="iaosccoc@unac.edu.pe",
+    subject="Hotel",
+    contents="Informacion"
+  )
+
+  '''
+    asunto = "Reserva Confirmada - Sistema de Reservas de Hoteles"
+    mensaje = f"""
+    Hola {reserva.cliente.username},
+
+    Tu reserva en el hotel {reserva.habitacion.hotel.nombre} ha sido CONFIRMADA exitosamente.
+    
+    Detalles:
+    - Habitación: {reserva.habitacion.numero}
+    - Fechas: {reserva.fecha_inicio} → {reserva.fecha_fin}
+    - Estado actual: {reserva.estado}
+
+    ¡Gracias por reservar con nosotros!
+    """
+    destinatario = [reserva.cliente.email]
+
+    send_mail(
+        asunto,
+        mensaje,
+        settings.EMAIL_HOST_USER,
+        destinatario,
+        fail_silently=False,
+    )
+
+'''
+
+@login_required
+def comprobante_reserva(request, reserva_id):
+    reserva = get_object_or_404(Reserva, id=reserva_id, cliente=request.user)
+    return render(request, 'hoteles/comprobante_reserva.html', {'reserva': reserva})

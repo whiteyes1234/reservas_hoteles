@@ -25,4 +25,19 @@ urlpatterns = [
 
     # 🔧 🚨 Ruta faltante, recién agregada
     path('reserva/<int:reserva_id>/editar/', views.editar_reserva, name='editar_reserva'),
+
+
+    path('reservas-dia/', views.reservas_dia, name='reservas_dia'),
+    path('reserva/<int:reserva_id>/checkin/', views.checkin_reserva, name='checkin_reserva'),
+    path('reserva/<int:reserva_id>/checkout/', views.checkout_reserva, name='checkout_reserva'),
+    path('reserva/<int:reserva_id>/confirmar/', views.confirmar_reserva, name='confirmar_reserva'),
+
+    path('reservas/futuras/', views.reservas_futuras, name='reservas_futuras'),
+
+    path('reserva/<int:reserva_id>/pagar/', views.pagar_reserva, name='pagar_reserva'),
+    path('reserva/<int:reserva_id>/comprobante/', views.comprobante_reserva, name='comprobante_reserva'),
+
+
+
+
 ]

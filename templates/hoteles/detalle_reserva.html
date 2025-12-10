@@ -63,6 +63,24 @@
         <i class="bi bi-arrow-left"></i> Mis reservas
       </a>
 
+      <a class="btn btn-primary" href="{% url 'editar_reserva' reserva.id %}">
+        ✏ Editar Reserva
+      </a>
+      {% if reserva.estado == 'pendiente' %}
+      <a class="btn" href="{% url 'confirmar_reserva' reserva.id %}">
+        ✔ Confirmar Reserva
+        </a>
+      {% endif %}
+
+      {% if reserva.estado == 'pendiente' %}
+        <a class="btn" href="{% url 'pagar_reserva' reserva.id %}">💳 Realizar Pago</a>
+      {% endif %}
+
+      {% if reserva.estado == 'confirmada' %}
+          <a class="btn" href="{% url 'comprobante_reserva' reserva.id %}">📄 Ver Comprobante</a>
+      {% endif %}
+
+
       {% if reserva.estado in "pendiente confirmada" %}
         <a href="{% url 'cancelar_reserva' reserva.id %}" class="btn btn-danger">
           <i class="bi bi-x-circle"></i> Cancelar reserva
